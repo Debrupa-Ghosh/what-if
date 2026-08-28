@@ -1,12 +1,295 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" class="theme-dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>What If? — Interactive World Simulator</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What If? — Interactive World Simulator</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- Custom CSS (glassmorphism, themes, globe, custom components) -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <div class="app-container">
+
+    <!-- ══════════════════════════════════════════
+         HEADER
+    ══════════════════════════════════════════ -->
+    <header class="app-header glass-panel d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="mb-0">What If?</h1>
+        <p class="subtitle mb-0">Change the world. See what happens.</p>
+      </div>
+      <button id="theme-toggle" class="icon-button" aria-label="Toggle Theme">
+        <i class="bi bi-sun-fill icon-light-mode"></i>
+        <i class="bi bi-moon-fill icon-dark-mode"></i>
+      </button>
+    </header>
+
+    <!-- ══════════════════════════════════════════
+         MAIN LAYOUT  (sidebar + dashboard)
+    ══════════════════════════════════════════ -->
+    <div class="main-layout">
+
+      <!-- ── SIDEBAR ──────────────────────────── -->
+      <aside class="control-panel glass-panel">
+
+        <!-- Panel heading -->
+        <div class="panel-header">
+          <h2 class="mb-0">World Variables</h2>
+          <i class="bi bi-sliders fs-5"></i>
+        </div>
+
+        <!-- Sliders -->
+        <div class="controls-container">
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="slider-temp">Global Temperature</label>
+              <span class="value-display"><span id="val-temp">+1.5</span>°C</span>
+            </div>
+            <input type="range" class="form-range custom-range" id="slider-temp" min="-2" max="6" step="0.1" value="1.5">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="slider-forest">Forest Coverage</label>
+              <span class="value-display"><span id="val-forest">35</span>%</span>
+            </div>
+            <input type="range" class="form-range custom-range" id="slider-forest" min="10" max="70" step="1" value="35">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="slider-pop">Global Population</label>
+              <span class="value-display"><span id="val-pop">8.0</span>B</span>
+            </div>
+            <input type="range" class="form-range custom-range" id="slider-pop" min="1" max="12" step="0.1" value="8.0">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="slider-energy">Renewable Energy</label>
+              <span class="value-display"><span id="val-energy">35</span>%</span>
+            </div>
+            <input type="range" class="form-range custom-range" id="slider-energy" min="10" max="100" step="1" value="35">
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="slider-pollution">Ocean Pollution</label>
+              <span class="value-display"><span id="val-pollution">30</span>%</span>
+            </div>
+            <input type="range" class="form-range custom-range" id="slider-pollution" min="0" max="100" step="1" value="30">
+          </div>
+
+        </div><!-- /controls-container -->
+
+        <!-- Scenario presets -->
+        <div class="presets-section">
+          <h3>Scenarios</h3>
+          <div class="row g-2">
+            <div class="col-6">
+              <button class="preset-btn w-100" id="btn-preset-green">🌿 Green Future</button>
+            </div>
+            <div class="col-6">
+              <button class="preset-btn w-100" id="btn-preset-growth">📈 Rapid Growth</button>
+            </div>
+            <div class="col-6">
+              <button class="preset-btn w-100" id="btn-preset-crisis">🔥 Climate Crisis</button>
+            </div>
+            <div class="col-6">
+              <button class="preset-btn w-100" id="btn-preset-balanced">⚖️ Balanced</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="action-buttons">
+          <button id="btn-run" class="btn-primary w-100">
+            <i class="bi bi-play-fill me-1"></i> Run Simulation
+          </button>
+          <div class="row g-2 mt-1">
+            <div class="col-6">
+              <button id="btn-random" class="btn-secondary w-100">
+                <i class="bi bi-dice-5-fill me-1"></i> Random
+              </button>
+            </div>
+            <div class="col-6">
+              <button id="btn-reset" class="btn-secondary w-100">
+                <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </aside><!-- /aside -->
+
+      <!-- ── DASHBOARD ─────────────────────────── -->
+      <main class="dashboard">
+
+        <!-- Top row: Globe + Health Index -->
+        <section class="top-dashboard">
+
+          <div class="world-status-container glass-panel text-center">
+            <h2>World Status</h2>
+            <div class="world-globe moderate" id="world-globe" role="img" aria-label="Animated world globe"></div>
+          </div>
+
+          <div class="overall-score-container glass-panel text-center">
+            <h2>Health Index</h2>
+            <div class="circular-score amber" id="main-score">
+              <span class="score-value">—/100</span>
+            </div>
+            <div class="status-label amber-text" id="main-status">Moderate</div>
+            <p class="summary-text" id="scenario-summary">
+              Adjust the variables on the left and run the simulation to see the projected impact on the world.
+            </p>
+          </div>
+
+        </section>
+
+        <!-- Metrics Grid — 5 KPI cards -->
+        <section class="metrics-grid" id="metrics-grid">
+
+          <!-- Climate Risk -->
+          <div class="metric-card glass-panel" id="card-climate">
+            <div class="metric-header">
+              <i class="bi bi-thermometer-sun metric-icon"></i>
+              <h3>Climate Risk</h3>
+              <span class="metric-score" id="score-climate">—</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar" id="bar-climate" style="width:0%"></div>
+            </div>
+            <p class="metric-desc" id="desc-climate">Risk of extreme weather and climate events.</p>
+          </div>
+
+          <!-- Biodiversity -->
+          <div class="metric-card glass-panel" id="card-bio">
+            <div class="metric-header">
+              <i class="bi bi-tree metric-icon"></i>
+              <h3>Biodiversity</h3>
+              <span class="metric-score" id="score-bio">—</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar" id="bar-bio" style="width:0%"></div>
+            </div>
+            <p class="metric-desc" id="desc-bio">Health of global ecosystems and species.</p>
+          </div>
+
+          <!-- Air Quality -->
+          <div class="metric-card glass-panel" id="card-air">
+            <div class="metric-header">
+              <i class="bi bi-wind metric-icon"></i>
+              <h3>Air Quality</h3>
+              <span class="metric-score" id="score-air">—</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar" id="bar-air" style="width:0%"></div>
+            </div>
+            <p class="metric-desc" id="desc-air">Global atmospheric health and smog levels.</p>
+          </div>
+
+          <!-- Water Quality -->
+          <div class="metric-card glass-panel" id="card-water">
+            <div class="metric-header">
+              <i class="bi bi-droplet-fill metric-icon"></i>
+              <h3>Water Quality</h3>
+              <span class="metric-score" id="score-water">—</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar" id="bar-water" style="width:0%"></div>
+            </div>
+            <p class="metric-desc" id="desc-water">Ocean health and freshwater availability.</p>
+          </div>
+
+          <!-- Sustainability -->
+          <div class="metric-card glass-panel" id="card-energy">
+            <div class="metric-header">
+              <i class="bi bi-lightning-charge-fill metric-icon"></i>
+              <h3>Sustainability</h3>
+              <span class="metric-score" id="score-energy">—</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar" id="bar-energy" style="width:0%"></div>
+            </div>
+            <p class="metric-desc" id="desc-energy">Reliance on clean vs. polluting energy sources.</p>
+          </div>
+
+        </section><!-- /metrics-grid -->
+
+        <!-- Bottom row: Comparison + Charts -->
+        <section class="bottom-dashboard">
+
+          <!-- Comparison (hidden until 2nd run) -->
+          <div class="comparison-section glass-panel" id="comparison-section" style="display:none">
+            <h2>Compare Scenario</h2>
+            <div class="compare-grid">
+              <div class="compare-col">
+                <span class="compare-label">Previous</span>
+                <span class="compare-val" id="prev-score">—</span>
+              </div>
+              <div class="compare-col center">
+                <div class="delta-indicator neutral" id="score-delta">
+                  <i class="bi bi-dash" id="delta-icon"></i>
+                  <span id="delta-value">0</span>
+                </div>
+              </div>
+              <div class="compare-col">
+                <span class="compare-label">Current</span>
+                <span class="compare-val" id="curr-score">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div class="charts-section glass-panel">
+            <div class="chart-container">
+              <canvas id="chart-radar"></canvas>
+              <div class="chart-placeholder" id="ph-radar">Run simulation to view analysis</div>
+            </div>
+            <div class="chart-container">
+              <canvas id="chart-bar"></canvas>
+              <div class="chart-placeholder" id="ph-bar">Run simulation to view drivers</div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Scenario History -->
+        <section class="history-section glass-panel">
+          <div class="history-header">
+            <h2>Scenario History</h2>
+            <button id="btn-clear-history" class="btn-text">Clear</button>
+          </div>
+          <ul class="history-list" id="history-list">
+            <li class="history-empty">No scenarios yet. Run a simulation to save history.</li>
+          </ul>
+        </section>
+
+      </main><!-- /main -->
+    </div><!-- /main-layout -->
+  </div><!-- /app-container -->
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- App Logic -->
+  <script src="js/script.js"></script>
+</body>
 </html>
